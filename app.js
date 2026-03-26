@@ -9,11 +9,31 @@ let todos = [
 
 // GET All – Read
 app.get('/todos', (req, res) => {
-  res.status(200).json(todos); // Send array as JSON
+  res.status(200).json(todos);
+});
+
+// GET Single Todo – Read by ID
+app.get('/todos/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) return res.status(404).json({ error: 'Not found' });
+  res.status(200).json(todo);
+});
+
+// GET Active Todos – Filter not completed
+app.get('/todos/active', (req, res) => {
+  const activeTodos = todos.filter((t) => t.completed === false);
+  res.status(200).json(activeTodos);
 });
 
 // POST New – Create
 app.post('/todos', (req, res) => {
+  if (!req.body.task) {
+    return res.status(400).json({
+      success: false,
+      message: 'Validation failed: "task" field is required'
+    });
+  }
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
